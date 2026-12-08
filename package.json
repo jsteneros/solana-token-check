@@ -1,0 +1,9 @@
+{
+  "name": "folioscope-check",
+  "version": "1.0.0",
+  "description": "Paste a Solana token and get its warning signs in plain language, before you buy.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js", "test": "node --test" }
+}
