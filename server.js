@@ -101,10 +101,12 @@ export function createApp({ api, dailyCap = 2000, perMinute = 10, now = Date.now
   });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+export function start() {
   const key = process.env.COINGECKO_PRO_API_KEY;
   if (!key) throw new Error("Set COINGECKO_PRO_API_KEY (see .env.example)");
   const port = Number(process.env.PORT) || 4310;
   createApp({ api: coingecko(key), dailyCap: Number(process.env.DAILY_CAP) || 2000 })
     .listen(port, () => console.log(`Token check on http://localhost:${port}`));
 }
+
+if (import.meta.url === `file://${process.argv[1]}`) start();

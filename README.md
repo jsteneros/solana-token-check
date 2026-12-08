@@ -2,7 +2,7 @@
 
 Paste a Solana token and see its warning signs in plain language, before you buy. No account, no wallet connection.
 
-Live: https://check.folioscope.tech
+Live: https://solana-token-check.folioscope.tech
 
 ![Start page](screenshots/home.png)
 ![Result](screenshots/result.png)

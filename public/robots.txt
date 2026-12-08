@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Sitemap: https://check.folioscope.tech/sitemap.xml
+Sitemap: https://solana-token-check.folioscope.tech/sitemap.xml
