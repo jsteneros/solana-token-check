@@ -1,7 +1,7 @@
 const form = document.querySelector("#form");
 const input = document.querySelector("#t");
 const result = document.querySelector("#result");
-const LABEL = { warn: "Warning", ok: "Looks fine", unknown: "Not checked" };
+const LABEL = { warn: "Warning", ok: "Looks fine", unknown: "Couldn't check" };
 const ORDER = { warn: 0, unknown: 1, ok: 2 };
 
 // Token names come from strangers, so text is only ever set with textContent.

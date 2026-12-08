@@ -30,7 +30,24 @@ function links(a) {
   return out;
 }
 
-export function coingecko(apiKey, fetcher = fetch) {
+const RPC = "https://api.mainnet-beta.solana.com";
+
+export function coingecko(apiKey, fetcher = fetch, rpcUrl = process.env.SOLANA_RPC_URL || RPC) {
+  // Who may mint or freeze is written in the token's own account on Solana, so read it there.
+  async function rights(address) {
+    const r = await fetcher(rpcUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getAccountInfo", params: [address, { encoding: "jsonParsed" }] }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!r.ok) return null;
+    const parsed = (await r.json())?.result?.value?.data?.parsed;
+    if (parsed?.type !== "mint" || !parsed.info) return null;
+    const held = (key) => (parsed.info[key] === null ? "no" : typeof parsed.info[key] === "string" ? "yes" : "unknown");
+    return { mint: held("mintAuthority"), freeze: held("freezeAuthority") };
+  }
+
   async function get(path, base = BASE) {
     const r = await fetcher(`${base}${path}`, { headers: { "x-cg-pro-api-key": apiKey }, signal: AbortSignal.timeout(10_000) });
     if (r.status === 404) return null;
@@ -127,10 +144,11 @@ export function coingecko(apiKey, fetcher = fetch) {
       const liquidityUsd = num(m.total_reserve_in_usd);
       // Extras: if either fails, the rest of the check still shows.
       const source = { coinId: a.coingecko_coin_id ?? m.coingecko_coin_id ?? null, pool: pools[0]?.address ?? null, address };
-      const [copies, prices, trend] = await Promise.all([
+      const [copies, prices, trend, chain] = await Promise.all([
         copycats(symbol, address, num(m.volume_usd?.h24)).catch(() => null),
         history(source).catch(() => []),
         holderTrend(address).catch(() => []),
+        rights(address).catch(() => null),
       ]);
       const image = String(a.image_url ?? "");
       return {
@@ -153,8 +171,8 @@ export function coingecko(apiKey, fetcher = fetch) {
         volume24hUsd: num(m.volume_usd?.h24),
         holders: num(a.holders?.count),
         top10Pct: num(a.holders?.distribution_percentage?.top_10),
-        mintAuthority: tri(a.mint_authority),
-        freezeAuthority: tri(a.freeze_authority),
+        mintAuthority: chain && chain.mint !== "unknown" ? chain.mint : tri(a.mint_authority),
+        freezeAuthority: chain && chain.freeze !== "unknown" ? chain.freeze : tri(a.freeze_authority),
         honeypot: tri(a.is_honeypot),
         mainPool: pools[0] ?? null,
         oldestPoolDays: created.length ? Math.max(0, Math.floor((Date.now() - Math.min(...created)) / 86_400_000)) : null,

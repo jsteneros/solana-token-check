@@ -1,6 +1,6 @@
 /* The same colours and shapes as the Folioscope app. Colour carries meaning only. */
-:root { color-scheme: dark; --bg:#09090b; --panel:#101013; --raised:#18181b; --hover:#27272a; --line:#26262b; --ink:#e4e4e7; --muted:#8b8b94; --strong:#fff; --gain:#6bd4a0; --loss:#f29b4b; --primary:#f4f4f5; --on-primary:#18181b; }
-:root[data-theme="light"] { color-scheme: light; --bg:#f4f4f5; --panel:#fff; --raised:#f4f4f5; --hover:#e4e4e7; --line:#e4e4e7; --ink:#18181b; --muted:#63636b; --strong:#09090b; --gain:#137a4a; --loss:#b4540f; --primary:#18181b; --on-primary:#fff; }
+:root { color-scheme: dark; --bg:#09090b; --panel:#101013; --raised:#18181b; --hover:#27272a; --line:#26262b; --ink:#e4e4e7; --muted:#8b8b94; --strong:#fff; --gain:#6bd4a0; --loss:#f29b4b; --bad:#f87171; --unsure:#f29b4b; --primary:#f4f4f5; --on-primary:#18181b; }
+:root[data-theme="light"] { color-scheme: light; --bg:#f4f4f5; --panel:#fff; --raised:#f4f4f5; --hover:#e4e4e7; --line:#e4e4e7; --ink:#18181b; --muted:#63636b; --strong:#09090b; --gain:#137a4a; --loss:#b4540f; --bad:#c62828; --unsure:#b4540f; --primary:#18181b; --on-primary:#fff; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Inter", "Segoe UI", sans-serif; font-feature-settings: "tnum"; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
@@ -29,7 +29,7 @@ input:focus { border-color: var(--muted); }
 .summary { margin-top: 24px; padding: 16px; }
 .summary p { margin: 0; }
 .summary h2 { font-size: 24px; font-weight: 600; margin: 2px 0; }
-.summary.warn h2 { color: var(--loss); }
+.summary.warn h2 { color: var(--bad); }
 .token { color: var(--muted); overflow-wrap: anywhere; }
 .address { font: 12px ui-monospace, Menlo, monospace; color: var(--muted); overflow-wrap: anywhere; padding-top: 8px; }
 .match { font-size: 12px; padding-top: 4px; }
@@ -39,14 +39,15 @@ input:focus { border-color: var(--muted); }
 .checks p { margin: 0; }
 .checks li { position: relative; }
 .badge { position: absolute; top: 14px; right: 16px; font-size: 12px; font-weight: 500; color: var(--muted); }
-li.warn .badge { color: var(--loss); } li.ok .badge { color: var(--gain); }
-li.warn { border-color: color-mix(in srgb, var(--loss) 55%, var(--line)); }
+li.warn .badge { color: var(--bad); } li.ok .badge { color: var(--gain); } li.unknown .badge { color: var(--unsure); }
+li.warn { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
+li.unknown { border-color: color-mix(in srgb, var(--unsure) 40%, var(--line)); }
 .why { font-size: 12px; color: var(--muted); padding-top: 6px; }
 .who { display: flex; align-items: center; gap: 10px; }
 .who img { border-radius: 50%; object-fit: cover; }
 .meter { display: flex; gap: 4px; padding-top: 12px; }
 .meter span { flex: 1; height: 8px; border-radius: 4px; background: var(--hover); }
-.meter .ok { background: var(--gain); } .meter .warn { background: var(--loss); }
+.meter .ok { background: var(--gain); } .meter .warn { background: var(--bad); } .meter .unknown { background: var(--unsure); }
 .chart { margin-top: 12px; padding: 14px 16px; }
 .chart h3 { font-size: 14px; font-weight: 500; margin: 0; }
 .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -62,7 +63,7 @@ li.warn { border-color: color-mix(in srgb, var(--loss) 55%, var(--line)); }
 .split { padding-top: 8px; }
 .track { height: 8px; border-radius: 4px; background: var(--hover); overflow: hidden; }
 .track span { display: block; height: 100%; background: var(--muted); }
-li.warn .track span { background: var(--loss); }
+li.warn .track span { background: var(--bad); }
 .legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); padding-top: 4px; }
 .other { padding-top: 6px; font-size: 13px; }
 .about { margin-top: 12px; padding: 14px 16px; }

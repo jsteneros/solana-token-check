@@ -31,7 +31,10 @@ test("the key is sent in a header, not the URL, and empty values stay unknown", 
   };
   const t = await coingecko("SECRET", fetcher).token(BONK);
   assert.equal(t.liquidityUsd, null);
-  assert.ok(calls.every(([url, h]) => !url.includes("SECRET") && h["x-cg-pro-api-key"] === "SECRET"));
+  const [gecko, chain] = [true, false].map((own) => calls.filter(([url]) => url.includes("coingecko") === own));
+  assert.ok(gecko.every(([url, h]) => !url.includes("SECRET") && h["x-cg-pro-api-key"] === "SECRET"));
+  // The key is CoinGecko's only: it must never be sent to the Solana service.
+  assert.ok(chain.length === 1 && !JSON.stringify(chain).includes("SECRET"));
 });
 
 test("a name search picks the most traded token, even if a fake claims more money in its pool", async () => {
@@ -45,6 +48,16 @@ test("a name search picks the most traded token, even if a fake claims more mone
   assert.equal((await api.token("bonk")).address, BONK);
   assert.equal((await api.token(FAKE)).copycats.bigger.address, BONK);
   assert.equal((await api.token(BONK)).copycats.bigger, null);
+});
+
+test("mint and freeze rights come from Solana when CoinGecko has none", async () => {
+  const fetcher = async (url, opts) => ({ ok: true, status: 200, json: async () =>
+    opts.method === "POST"
+      ? { result: { value: { data: { parsed: { type: "mint", info: { mintAuthority: null, freezeAuthority: "SomeWallet" } } } } } }
+      : { data: { attributes: { mint_authority: null, freeze_authority: null } } } });
+  const t = await coingecko("k", fetcher).token(BONK);
+  assert.equal(t.mintAuthority, "no");
+  assert.equal(t.freezeAuthority, "yes");
 });
 
 test("answers are cached and visitors are rate limited", async (t) => {

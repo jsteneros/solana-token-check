@@ -1,7 +1,7 @@
-// Fixed rules on public data. Every check answers "warn", "ok" or "unknown": missing data is never shown as fine.
+// Fixed rules on public data. Every check answers "warn", "ok" or "unknown" (couldn't check): missing data is never shown as fine.
 const money = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
 const check = (id, title, status, text, why) => ({ id, title, status, text, why });
-const unknown = (id, title, why) => check(id, title, "unknown", "We couldn't check this.", why);
+const unknown = (id, title, why) => check(id, title, "unknown", "No data is available for this one.", why);
 
 function liquidity(t) {
   const title = "Can you sell it?";

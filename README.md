@@ -10,7 +10,7 @@ Live: https://solana-token-check.folioscope.tech
 ## Who it's for
 Someone new to crypto who was sent a token and doesn't know what "mint authority" or "liquidity" means. Each check is a plain question: Is it the real one? Can you sell it? Is it a trap? Can more be made? Can yours be frozen? Who owns it? How new is it? Are people selling?
 
-The warnings come from fixed rules (see `checks.js`). Missing data is shown as "Not checked", never as fine, and no token is ever called safe.
+The warnings come from fixed rules (see `checks.js`). Missing data is shown as "Couldn't check", never as fine, and no token is ever called safe.
 
 ## Run it
 Needs Node 20 or later and a CoinGecko API key with onchain access. There are no dependencies to install.
@@ -36,7 +36,7 @@ The data drives every check. Onchain endpoints, network `solana`:
 Answers are cached for a minute, with per-visitor and daily limits. The key stays on the server.
 
 ## How Solana is used
-Every check reads Solana onchain data about the token: its authorities, holders and trading pools.
+Every check is about Solana onchain data. Mint and freeze rights are read directly from the token's account over Solana RPC (`getAccountInfo`); holders and trading pools come through CoinGecko's onchain API. Set `SOLANA_RPC_URL` to use another RPC service.
 
 ## What was built when
 This checker was built from 1 December 2026 for the Long Tail hackathon. It is a standalone app. The warning rules were first written in December 2026 for the assistant in [Folioscope](https://folioscope.tech), a portfolio tracker whose code is separate.
