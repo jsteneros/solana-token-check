@@ -3,10 +3,10 @@ import { readFile } from "node:fs/promises";
 import { coingecko, isSolanaAddress, RANGES } from "./coingecko.js";
 import { runChecks, summary } from "./checks.js";
 
-const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", txt: "text/plain; charset=utf-8", xml: "application/xml; charset=utf-8", png: "image/png", ico: "image/x-icon" };
+const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", txt: "text/plain; charset=utf-8", xml: "application/xml; charset=utf-8", png: "image/png", ico: "image/x-icon", svg: "image/svg+xml" };
 // Only these files are served.
 const FILES = Object.fromEntries([
-  "index.html", "app.js", "theme.js", "style.css", "robots.txt", "sitemap.xml", "og.png", "icon.png", "apple-icon.png", "favicon.ico", "logo-on-dark.png", "logo-on-light.png",
+  "index.html", "app.js", "theme.js", "style.css", "robots.txt", "sitemap.xml", "og.png", "icon.png", "apple-icon.png", "favicon.ico", "logo-on-dark.png", "logo-on-light.png", "coingecko-on-dark.svg", "coingecko-on-light.svg",
 ].map((f) => [f === "index.html" ? "/" : `/${f}`, f]));
 const HEADERS = {
   "content-security-policy": "default-src 'self'; img-src 'self' https:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
