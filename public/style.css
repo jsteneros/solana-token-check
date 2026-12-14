@@ -79,7 +79,7 @@ li.warn .track span { background: var(--bad); }
 .links .btn { font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
 .chart.holders svg { height: 60px; }
 .chart.holders .empty { height: 88px; }
-.credit { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 20px 0 0; }
+.credit { display: flex; align-items: center; gap: 8px; margin: 20px 0 0; }
 .credit a { display: flex; }
 footer { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px; }
 @media (max-width: 480px) { .brand .pill { display: none; } .checks { grid-template-columns: 1fr; } }
