@@ -45,7 +45,7 @@ function split({ percent, left, right }) {
 
 const percentText = (n) => (Math.round(n) === 0 ? "No real change" : `${n > 0 ? "+" : ""}${Math.round(n).toLocaleString("en-US")}%`);
 
-const RANGES = [["1d", "1D", 1], ["5d", "5D", 5], ["30d", "30D", 30], ["1y", "1Y", 365], ["5y", "5Y", 1825]];
+const RANGES = [["1d", "1D", 1], ["5d", "5D", 5], ["30d", "30D", 30], ["1y", "1Y", 365]];
 
 const span = (seconds) => {
   const days = seconds / 86_400;
@@ -161,29 +161,6 @@ function about(token) {
   return card;
 }
 
-function holderDrawing(trend, wanted) {
-  if (!trend || trend.length < 2) return [el("p", "muted empty", "No holder history for this period.")];
-  const first = trend[0];
-  const last = trend.at(-1);
-  const change = last.count - first.count;
-  const length = last.time - first.time || 1;
-  const count = Math.abs(change).toLocaleString("en-US");
-  // Holder history is only recorded now and then, so allow a bigger gap before calling it short.
-  const ago = `${span(length)} ago${length < wanted * 86_400 * 0.85 ? " (as far back as we have)" : ""}`;
-  const text = change === 0 ? `Same number of holders as ${ago}.` : `${count} ${change > 0 ? "more" : "fewer"} holders than ${ago}.`;
-  const max = Math.max(...trend.map((d) => d.count));
-  const points = trend.map((d) => `${(((d.time - first.time) / length) * 600).toFixed(1)},${(56 - (d.count / max) * 50).toFixed(1)}`);
-  const picture = svg("svg", { viewBox: "0 0 600 60", preserveAspectRatio: "none", role: "img", class: change < 0 ? "down" : "up", "aria-label": `Holders chart: ${text}` });
-  picture.append(svg("path", { class: "area", d: `M${points.join(" L")} L600,60 L0,60Z` }), svg("path", { class: "line", d: `M${points.join(" L")}` }));
-  return [picture, el("p", "muted", text)];
-}
-
-function holderCard({ address, holderTrend }) {
-  if (!holderTrend || holderTrend.length < 2) return null;
-  const ranges = RANGES.filter(([key]) => ["30d", "1y", "5y"].includes(key));
-  return rangeCard({ title: "Holders over time", className: "holders", ranges, first: holderTrend, draw: holderDrawing, url: (key) => `/api/holders?t=${encodeURIComponent(address)}&range=${key}` });
-}
-
 function render({ token, checks, summary }) {
   const head = el("section", `card summary ${summary.warnings ? "warn" : "unknown"}`);
   const who = el("div", "who");
@@ -211,7 +188,7 @@ function render({ token, checks, summary }) {
     item.append(el("p", "why", c.why));
     list.append(item);
   }
-  result.replaceChildren(...[head, list, about(token), chart(token), holderCard(token)].filter(Boolean));
+  result.replaceChildren(...[head, list, about(token), chart(token)].filter(Boolean));
 }
 
 let latest = 0;

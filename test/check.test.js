@@ -32,7 +32,7 @@ test("the key is sent in a header, not the URL, and empty values stay unknown", 
   const t = await coingecko("SECRET", fetcher).token(BONK);
   assert.equal(t.liquidityUsd, null);
   const [gecko, chain] = [true, false].map((own) => calls.filter(([url]) => url.includes("coingecko") === own));
-  assert.ok(gecko.every(([url, h]) => !url.includes("SECRET") && h["x-cg-pro-api-key"] === "SECRET"));
+  assert.ok(gecko.every(([url, h]) => !url.includes("SECRET") && h["x-cg-demo-api-key"] === "SECRET"));
   // The key is CoinGecko's only: it must never be sent to the Solana service.
   assert.ok(chain.length === 1 && !JSON.stringify(chain).includes("SECRET"));
 });

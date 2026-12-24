@@ -1,5 +1,5 @@
-// Read-only calls to CoinGecko's onchain API for Solana. The key goes in a header, never the URL.
-const API = "https://pro-api.coingecko.com/api/v3";
+// Read-only calls to CoinGecko's free Demo API for Solana. The key goes in a header, never the URL.
+const API = "https://api.coingecko.com/api/v3";
 const BASE = `${API}/onchain`;
 // Chart ranges: how many days, and how to ask for them from a pool.
 export const RANGES = {
@@ -7,7 +7,6 @@ export const RANGES = {
   "5d": { days: 5, timeframe: "hour", aggregate: 1, limit: 120 },
   "30d": { days: 30, timeframe: "day", aggregate: 1, limit: 30 },
   "1y": { days: 365, timeframe: "day", aggregate: 1, limit: 365 },
-  "5y": { days: 1825, timeframe: "day", aggregate: 1, limit: 1000 },
 };
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 export const isSolanaAddress = (s) => ADDRESS.test(s);
@@ -49,7 +48,7 @@ export function coingecko(apiKey, fetcher = fetch, rpcUrl = process.env.SOLANA_R
   }
 
   async function get(path, base = BASE) {
-    const r = await fetcher(`${base}${path}`, { headers: { "x-cg-pro-api-key": apiKey }, signal: AbortSignal.timeout(10_000) });
+    const r = await fetcher(`${base}${path}`, { headers: { "x-cg-demo-api-key": apiKey }, signal: AbortSignal.timeout(10_000) });
     if (r.status === 404) return null;
     if (!r.ok) throw new Error(`CoinGecko answered ${r.status}`);
     return r.json();
@@ -93,7 +92,7 @@ export function coingecko(apiKey, fetcher = fetch, rpcUrl = process.env.SOLANA_R
     return { count: others.length, bigger: top && volumeUsd != null && top.volumeUsd >= 10_000 && top.volumeUsd > volumeUsd ? top : null };
   }
 
-  // Closing prices in US dollars. A listed coin has its whole market history; others only what their main pool has seen.
+  // Closing prices in US dollars. A listed coin has a year of market history; others only what their main pool has seen.
   async function history({ coinId, pool, address }, range = "30d") {
     const { days, timeframe, aggregate, limit } = RANGES[range];
     if (coinId) {
@@ -111,18 +110,7 @@ export function coingecko(apiKey, fetcher = fetch, rpcUrl = process.env.SOLANA_R
       .sort((a, b) => a.time - b.time);
   }
 
-  // The API only offers 30 days or everything, so longer ranges are cut from everything.
-  async function holderTrend(address, range = "30d") {
-    const r = await get(`/networks/solana/tokens/${encodeURIComponent(address)}/holders_chart?days=${range === "30d" ? 30 : "max"}`);
-    const from = range === "30d" ? 0 : Date.now() / 1000 - RANGES[range].days * 86_400;
-    return (r?.data?.attributes?.token_holders_list ?? [])
-      .map(([when, count]) => ({ time: Math.floor(Date.parse(when) / 1000), count: num(count) }))
-      .filter((d) => d.time >= from && d.count > 0)
-      .sort((a, b) => a.time - b.time);
-  }
-
   return {
-    holderTrend,
     history,
     async token(query) {
       const address = await resolve(query);
@@ -144,10 +132,9 @@ export function coingecko(apiKey, fetcher = fetch, rpcUrl = process.env.SOLANA_R
       const liquidityUsd = num(m.total_reserve_in_usd);
       // Extras: if either fails, the rest of the check still shows.
       const source = { coinId: a.coingecko_coin_id ?? m.coingecko_coin_id ?? null, pool: pools[0]?.address ?? null, address };
-      const [copies, prices, trend, chain] = await Promise.all([
+      const [copies, prices, chain] = await Promise.all([
         copycats(symbol, address, num(m.volume_usd?.h24)).catch(() => null),
         history(source).catch(() => []),
-        holderTrend(address).catch(() => []),
         rights(address).catch(() => null),
       ]);
       const image = String(a.image_url ?? "");
@@ -155,7 +142,6 @@ export function coingecko(apiKey, fetcher = fetch, rpcUrl = process.env.SOLANA_R
         copycats: copies,
         listed: Boolean(source.coinId),
         history: prices,
-        holderTrend: trend,
         description: plain(a.description),
         links: links(a),
         marketCapUsd: num(m.market_cap_usd),

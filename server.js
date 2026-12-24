@@ -14,7 +14,7 @@ const HEADERS = {
   "referrer-policy": "no-referrer",
 };
 
-export function createApp({ api, dailyCap = 2000, perMinute = 10, now = Date.now }) {
+export function createApp({ api, dailyCap = 100, perMinute = 10, now = Date.now }) {
   const cache = new Map(); // query -> { at, body }
   const visitors = new Map(); // ip -> timestamps
   const sources = new Map(); // token address -> where its prices come from
@@ -34,18 +34,18 @@ export function createApp({ api, dailyCap = 2000, perMinute = 10, now = Date.now
     return used++ < dailyCap;
   }
 
-  async function history(req, res, kind, address, range) {
+  async function history(req, res, address, range) {
     if (!isSolanaAddress(address) || !Object.hasOwn(RANGES, range)) return send(res, 400, { error: "Unknown token or range." });
     // Only tokens that were just checked, so this can't be used to fetch anything else.
     const source = sources.get(address);
     if (!source) return send(res, 404, { error: "Check the token again to see its chart." });
     if (tooMany(`chart ${ipOf(req)}`, perMinute * 3)) return send(res, 429, { error: "Wait a minute and try again." });
-    const key = `${kind} ${address} ${range}`;
+    const key = `history ${address} ${range}`;
     const hit = cache.get(key);
     if (hit && now() - hit.at < 60_000) return send(res, 200, hit.body);
     if (!spend()) return send(res, 503, { error: "We've reached today's limit. Please come back tomorrow." });
     try {
-      const body = { history: kind === "holders" ? await api.holderTrend(address, range) : await api.history(source, range) };
+      const body = { history: await api.history(source, range) };
       cache.set(key, { at: now(), body });
       send(res, 200, body);
     } catch (e) {
@@ -93,7 +93,7 @@ export function createApp({ api, dailyCap = 2000, perMinute = 10, now = Date.now
     const url = new URL(req.url, "http://localhost");
     if (req.method !== "GET") return send(res, 405, { error: "Not allowed" });
     if (url.pathname === "/api/check") return check(req, res, url.searchParams.get("t") ?? "");
-    if (url.pathname === "/api/history" || url.pathname === "/api/holders") return history(req, res, url.pathname.slice(5), url.searchParams.get("t") ?? "", url.searchParams.get("range") ?? "");
+    if (url.pathname === "/api/history") return history(req, res, url.searchParams.get("t") ?? "", url.searchParams.get("range") ?? "");
     if (url.pathname === "/health") return send(res, 200, { ok: true });
     const file = FILES[url.pathname];
     if (!file) return send(res, 404, { error: "Not found" });
@@ -102,10 +102,10 @@ export function createApp({ api, dailyCap = 2000, perMinute = 10, now = Date.now
 }
 
 export function start() {
-  const key = process.env.COINGECKO_PRO_API_KEY;
-  if (!key) throw new Error("Set COINGECKO_PRO_API_KEY (see .env.example)");
+  const key = process.env.COINGECKO_API_KEY;
+  if (!key) throw new Error("Set COINGECKO_API_KEY (see .env.example)");
   const port = Number(process.env.PORT) || 4310;
-  createApp({ api: coingecko(key), dailyCap: Number(process.env.DAILY_CAP) || 2000 })
+  createApp({ api: coingecko(key), dailyCap: Number(process.env.DAILY_CAP) || 100 })
     .listen(port, () => console.log(`Token check on http://localhost:${port}`));
 }
 
